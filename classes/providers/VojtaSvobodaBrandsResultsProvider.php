@@ -1,4 +1,6 @@
-<?php namespace SpAnjaan\Sitesearch\Classes\Providers;
+<?php
+
+namespace SpAnjaan\Sitesearch\Classes\Providers;
 
 use Illuminate\Database\Eloquent\Collection;
 use SpAnjaan\Sitesearch\Classes\Result;
@@ -27,10 +29,10 @@ class VojtaSvobodaBrandsResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($item->name, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $item->name;
-            $result->text  = $item->description;
-            $result->url   = $this->getUrl($item);
+            $result->text = $item->description;
+            $result->url = $this->getUrl($item);
             $result->thumb = $this->getThumb($item->logo);
             $result->model = $item;
 
@@ -41,6 +43,26 @@ class VojtaSvobodaBrandsResultsProvider extends ResultsProvider
     }
 
     /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get('vojtasvoboda_brands_label', 'Brands');
+    }
+
+    /**
+     * Return the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'VojtaSvoboda.Brands';
+    }
+
+    /**
      * Get all posts with matching title or content.
      *
      * @return Collection
@@ -48,9 +70,9 @@ class VojtaSvobodaBrandsResultsProvider extends ResultsProvider
     protected function items()
     {
         return Brand::with(['logo'])
-                   ->where('name', 'like', "%{$this->query}%")
-                   ->orWhere('description', 'like', "%{$this->query}%")
-                   ->get();
+            ->where('name', 'like', "%{$this->query}%")
+            ->orWhere('description', 'like', "%{$this->query}%")
+            ->get();
     }
 
     /**
@@ -74,29 +96,9 @@ class VojtaSvobodaBrandsResultsProvider extends ResultsProvider
      */
     protected function getUrl($post)
     {
-        $url        = trim(Settings::get('vojtasvoboda_brands_url', '/brand'), '/');
+        $url = mb_trim(Settings::get('vojtasvoboda_brands_url', '/brand'), '/');
         $langPrefix = $this->translator ? $this->translator->getLocale() : '';
 
         return implode('/', [$langPrefix, $url, $post->slug]);
-    }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get('vojtasvoboda_brands_label', 'Brands');
-    }
-
-    /**
-     * Return the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'VojtaSvoboda.Brands';
     }
 }

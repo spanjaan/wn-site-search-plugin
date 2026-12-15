@@ -2,8 +2,8 @@
 
 namespace SpAnjaan\Sitesearch\Models;
 
-use Winter\Storm\Database\Model;
 use Cms\Classes\Page;
+use Winter\Storm\Database\Model;
 
 /**
  * settings Model

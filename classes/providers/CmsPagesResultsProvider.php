@@ -5,9 +5,9 @@ namespace SpAnjaan\Sitesearch\Classes\Providers;
 use Cms\Classes\Controller;
 use Cms\Classes\Page;
 use Cms\Classes\Theme;
+use Html;
 use Illuminate\Database\Eloquent\Collection;
 use SpAnjaan\Sitesearch\Classes\Result;
-use SpAnjaan\Sitesearch\Classes\ResultData;
 use SpAnjaan\Sitesearch\Models\Settings;
 
 /**
@@ -37,23 +37,43 @@ class CmsPagesResultsProvider extends ResultsProvider
             // Render page in empty layout.
             $page->settings['layout'] = null;
 
-            $contents = \Html::strip((new Controller())->runPage($page, false));
+            $contents = Html::strip((new Controller())->runPage($page, false));
             if ( ! $this->containsQueryIn($contents, $page)) {
                 continue;
             }
 
             $relevance = $this->containsQuery($page->settings['title']) ? 2 : 1;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $page->settings['title'];
-            $result->text  = $contents;
-            $result->url   = $page->settings['url'];
+            $result->text = $contents;
+            $result->url = $page->settings['url'];
             $result->model = $page;
 
             $this->addResult($result);
         }
 
         return $this;
+    }
+
+    /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get('cms_pages_label', 'Page');
+    }
+
+    /**
+     * Returns the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'CMS.Page';
     }
 
     /**
@@ -86,17 +106,7 @@ class CmsPagesResultsProvider extends ResultsProvider
      */
     protected function containsQuery($subject)
     {
-        return mb_strpos(strtolower($subject), strtolower($this->query)) !== false;
-    }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get('cms_pages_label', 'Page');
+        return mb_strpos(mb_strtolower($subject), mb_strtolower($this->query)) !== false;
     }
 
     /**
@@ -110,15 +120,5 @@ class CmsPagesResultsProvider extends ResultsProvider
     protected function containsQueryIn($contents, $page)
     {
         return $this->containsQuery($contents) || $this->containsQuery($page->settings['title']);
-    }
-
-    /**
-     * Returns the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'CMS.Page';
     }
 }

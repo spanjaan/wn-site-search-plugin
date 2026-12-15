@@ -1,8 +1,8 @@
 <?php
 
 namespace SpAnjaan\Sitesearch\Components;
-use Cms\Classes\ComponentBase as WinterBaseComponent;
 
+use Cms\Classes\ComponentBase as WinterBaseComponent;
 
 abstract class BaseComponent extends WinterBaseComponent
 {
@@ -13,15 +13,14 @@ abstract class BaseComponent extends WinterBaseComponent
      * If no value is specified the component property
      * named $var is set as value.
      *
-     * @param      $var
+     * @param $var
      * @param null $value
      */
-    protected function setVar($var, $value = null)
+    protected function setVar($var, $value = null): void
     {
         if ($value === null) {
             $value = $this->property($var);
         }
         $this->{$var} = $this->page[$var] = $value;
     }
-
 }

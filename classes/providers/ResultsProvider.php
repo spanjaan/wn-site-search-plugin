@@ -3,9 +3,9 @@
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
 use SpAnjaan\Sitesearch\Classes\Result;
-use Winter\Translate\Classes\Translator;
 use System\Classes\PluginManager;
 use System\Models\File;
+use Winter\Translate\Classes\Translator;
 
 /**
  * Abstract base class for result providers
@@ -20,24 +20,28 @@ abstract class ResultsProvider
      * @var string
      */
     protected $identifier = '';
+
     /**
      * The array to store all results in.
      *
      * @var array
      */
     protected $results = [];
+
     /**
      * The users search query.
      *
      * @var string
      */
     protected $query;
+
     /**
      * The display name for this provider.
      *
      * @var string
      */
     protected $displayName;
+
     /**
      * An instance of a Winter.Translate Translator class if available.
      *
@@ -54,9 +58,9 @@ abstract class ResultsProvider
     {
         $this->setQuery($query);
 
-        $this->identifier  = $this->identifier();
+        $this->identifier = $this->identifier();
         $this->displayName = $this->displayName();
-        $this->translator  = $this->translator();
+        $this->translator = $this->translator();
     }
 
     /**
@@ -93,10 +97,26 @@ abstract class ResultsProvider
     abstract public function identifier();
 
     /**
+     * Give old results an age penalty to list them below newer results.
+     *
+     * @param $ageInDays
+     * @param $penaltyPerDay
+     * @param $maxPenalty
+     *
+     * @return float
+     */
+    public static function agePenaltyForDays($ageInDays, $penaltyPerDay = 0.003, $maxPenalty = .9)
+    {
+        $penalty = $ageInDays * $penaltyPerDay;
+
+        return $penalty > $maxPenalty ? $maxPenalty : $penalty;
+    }
+
+    /**
      * Adds a result to the results array.
      *
      * @param Result $result
-     * @param null   $provider
+     * @param null $provider
      *
      * @return ResultsProvider
      */
@@ -132,7 +152,7 @@ abstract class ResultsProvider
      */
     public function setQuery($query)
     {
-        $this->query = trim($query);
+        $this->query = mb_trim($query);
 
         return $this;
     }
@@ -161,7 +181,6 @@ abstract class ResultsProvider
         return PluginManager::instance()->hasPlugin($name)
             && ! PluginManager::instance()->isDisabled($name);
     }
-
 
     /**
      * Check if the Winter.Translate plugin is installed
@@ -208,21 +227,5 @@ abstract class ResultsProvider
     protected function getAgePenalty($ageInDays)
     {
         return static::agePenaltyForDays($ageInDays);
-    }
-
-    /**
-     * Give old results an age penalty to list them below newer results.
-     *
-     * @param $ageInDays
-     * @param $penaltyPerDay
-     * @param $maxPenalty
-     *
-     * @return float
-     */
-    public static function agePenaltyForDays($ageInDays, $penaltyPerDay = 0.003, $maxPenalty = .9)
-    {
-        $penalty = $ageInDays * $penaltyPerDay;
-
-        return $penalty > $maxPenalty ? $maxPenalty : $penalty;
     }
 }

@@ -5,7 +5,7 @@
     </ul>
 <?php Block::endPut() ?>
 
-<?php if (!$this->fatalError): ?>
+<?php if ( ! $this->fatalError): ?>
 
     <div class="form-preview">
         <?= $this->formRenderPreview() ?>

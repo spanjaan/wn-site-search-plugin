@@ -1,4 +1,5 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
 use ArrizalAmin\Portfolio\Models\Item;
@@ -29,10 +30,10 @@ class ArrizalaminPortfolioResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($item->title, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $item->title;
-            $result->text  = $item->description;
-            $result->url   = $this->getUrl($item);
+            $result->text = $item->description;
+            $result->url = $this->getUrl($item);
             $result->thumb = $this->getThumb($item->images);
             $result->model = $item;
 
@@ -43,6 +44,26 @@ class ArrizalaminPortfolioResultsProvider extends ResultsProvider
     }
 
     /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get('arrizalamin_portfolio_label', 'Portfolio');
+    }
+
+    /**
+     * Return the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'ArrizalAmin.Portfolio';
+    }
+
+    /**
      * Get all posts with matching title or content.
      *
      * @return Collection
@@ -50,9 +71,9 @@ class ArrizalaminPortfolioResultsProvider extends ResultsProvider
     protected function items()
     {
         return Item::with(['images'])
-                   ->where('title', 'like', "%{$this->query}%")
-                   ->orWhere('description', 'like', "%{$this->query}%")
-                   ->get();
+            ->where('title', 'like', "%{$this->query}%")
+            ->orWhere('description', 'like', "%{$this->query}%")
+            ->get();
     }
 
     /**
@@ -76,30 +97,9 @@ class ArrizalaminPortfolioResultsProvider extends ResultsProvider
      */
     protected function getUrl($post)
     {
-        $url        = trim(Settings::get('arrizalamin_portfolio_url', '/portfolio/project'), '/');
+        $url = mb_trim(Settings::get('arrizalamin_portfolio_url', '/portfolio/project'), '/');
         $langPrefix = $this->translator ? $this->translator->getLocale() : '';
 
         return implode('/', [$langPrefix, $url, $post->slug]);
     }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get('arrizalamin_portfolio_label', 'Portfolio');
-    }
-
-    /**
-     * Return the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'ArrizalAmin.Portfolio';
-    }
-
 }

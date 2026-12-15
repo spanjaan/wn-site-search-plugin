@@ -1,4 +1,5 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
 use Feegleweb\Octoshop\Models\Product;
@@ -29,10 +30,10 @@ class FeeglewebOctoshopProductsResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($product->title, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $product->title;
-            $result->text  = $product->intro;
-            $result->url   = $this->getUrl($product);
+            $result->text = $product->intro;
+            $result->url = $this->getUrl($product);
             $result->thumb = $this->getThumb($product->images);
             $result->model = $product;
 
@@ -43,6 +44,29 @@ class FeeglewebOctoshopProductsResultsProvider extends ResultsProvider
     }
 
     /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get(
+            'octoshop_products_label',
+            trans('spanjaan.sitesearch::lang.settings.octoshop_itemurl_badge'),
+        );
+    }
+
+    /**
+     * Returns the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'Feegleweb.Octoshop';
+    }
+
+    /**
      * Get all products with matching title or content.
      *
      * @return Collection
@@ -50,10 +74,10 @@ class FeeglewebOctoshopProductsResultsProvider extends ResultsProvider
     protected function products()
     {
         return Product::enabled()->withImages()
-                      ->where('title', 'like', "%{$this->query}%")
-                      ->orWhere('description', 'like', "%{$this->query}%")
-                      ->orderBy('updated_at', 'desc')
-                      ->get();
+            ->where('title', 'like', "%{$this->query}%")
+            ->orWhere('description', 'like', "%{$this->query}%")
+            ->orderBy('updated_at', 'desc')
+            ->get();
     }
 
     /**
@@ -77,32 +101,8 @@ class FeeglewebOctoshopProductsResultsProvider extends ResultsProvider
      */
     protected function getUrl($product)
     {
-        $url = trim(Settings::get('octoshop_products_itemurl', '/product'), '/');
+        $url = mb_trim(Settings::get('octoshop_products_itemurl', '/product'), '/');
 
         return implode('/', [$url, $product->slug]);
     }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get(
-            'octoshop_products_label',
-            trans('spanjaan.sitesearch::lang.settings.octoshop_itemurl_badge')
-        );
-    }
-
-    /**
-     * Returns the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'Feegleweb.Octoshop';
-    }
-
 }

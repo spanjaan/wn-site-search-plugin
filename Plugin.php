@@ -1,5 +1,11 @@
-<?php namespace SpAnjaan\Sitesearch;
+<?php
 
+namespace SpAnjaan\Sitesearch;
+
+use Backend;
+use SpAnjaan\Sitesearch\Components\SearchInput;
+use SpAnjaan\Sitesearch\Components\SearchResults;
+use SpAnjaan\Sitesearch\Components\SiteSearchInclude;
 use SpAnjaan\Sitesearch\Models\Settings;
 use System\Classes\PluginBase;
 
@@ -32,9 +38,9 @@ class Plugin extends PluginBase
     public function registerComponents()
     {
         return [
-            'SpAnjaan\Sitesearch\Components\SearchResults' => 'searchResults',
-            'SpAnjaan\Sitesearch\Components\SearchInput' => 'searchInput',
-            'SpAnjaan\Sitesearch\Components\SiteSearchInclude' => 'siteSearchInclude',
+            SearchResults::class => 'searchResults',
+            SearchInput::class => 'searchInput',
+            SiteSearchInclude::class => 'siteSearchInclude',
         ];
     }
 
@@ -70,14 +76,14 @@ class Plugin extends PluginBase
                 'description' => 'spanjaan.sitesearch::lang.plugin.manage_settings',
                 'category' => 'system::lang.system.categories.cms',
                 'icon' => 'icon-search',
-                'class' => 'SpAnjaan\Sitesearch\Models\Settings',
+                'class' => Settings::class,
                 'order' => 100,
                 'keywords' => 'search',
                 'permissions' => ['spanjaan.sitesearch.manage_settings'],
             ],
         ];
 
-        if ((bool)Settings::get('log_queries', false) === false) {
+        if ((bool) Settings::get('log_queries', false) === false) {
             return $settings;
         }
 
@@ -85,7 +91,7 @@ class Plugin extends PluginBase
             'label' => 'spanjaan.sitesearch::lang.log.title',
             'description' => 'spanjaan.sitesearch::lang.log.description',
             'category' => 'system::lang.system.categories.cms',
-            'url' => \Backend::url('spanjaan/sitesearch/querylogs'),
+            'url' => Backend::url('spanjaan/sitesearch/querylogs'),
             'keywords' => 'search log query queries',
             'icon' => 'icon-search',
             'permissions' => ['spanjaan.sitesearch.*'],

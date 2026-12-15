@@ -15,7 +15,7 @@ use SpAnjaan\Sitesearch\Classes\Providers\CmsPagesResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\IndikatorNewsResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\JiriJKShopResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\OfflineSnipcartShopResultsProvider;
-// use SpAnjaan\Sitesearch\Classes\Providers\RadiantWebProBlogResultsProvider;
+use SpAnjaan\Sitesearch\Classes\Providers\RadiantWebProBlogResultsProvider;
 use SpAnjaan\Sitesearch\Classes\Providers\GenericResultsProvider;
 use SpAnjaan\Sitesearch\Classes\Providers\ResponsivShowcaseResultsProvider;
 use SpAnjaan\Sitesearch\Classes\Providers\ResultsProvider;
@@ -106,7 +106,7 @@ class SearchService
             // Uncomment the required Provider here
 
             // new OfflineSnipcartShopResultsProvider(),
-            // new RadiantWebProBlogResultsProvider($this->query, $this->controller),
+            new RadiantWebProBlogResultsProvider($this->query, $this->controller),
             // new FeeglewebOctoshopProductsResultsProvider(),
             // new JiriJKShopResultsProvider(),
             // new IndikatorNewsResultsProvider(),

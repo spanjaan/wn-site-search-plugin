@@ -1,20 +1,17 @@
 <?php
 
-use Winter\Storm\Database\Schema\Blueprint;
 use Winter\Storm\Database\Updates\Migration;
 use Winter\Storm\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('spanjaan_sitesearch_query_logs', function($table)
-        {
+        Schema::create('spanjaan_sitesearch_query_logs', function ($table): void {
             $table->engine = 'InnoDB';
             $table->increments('id')->unsigned();
             $table->text('query');
@@ -31,7 +28,7 @@ return new class extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('spanjaan_sitesearch_query_logs');
     }

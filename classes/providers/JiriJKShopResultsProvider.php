@@ -1,8 +1,9 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
-use Jiri\JKShop\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
+use Jiri\JKShop\Models\Product;
 use SpAnjaan\Sitesearch\Classes\Result;
 use SpAnjaan\Sitesearch\Models\Settings;
 use System\Models\File;
@@ -30,11 +31,11 @@ class JiriJKShopResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($product->title, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $product->title;
-            $result->text  = $product->short_description;
-            $result->url   = $this->getUrl($product);
-            $result->meta  = $product->getFinalPriceFormated();
+            $result->text = $product->short_description;
+            $result->url = $this->getUrl($product);
+            $result->meta = $product->getFinalPriceFormated();
             $result->model = $product;
 
             if (count($product->images) > 0) {
@@ -51,6 +52,29 @@ class JiriJKShopResultsProvider extends ResultsProvider
     }
 
     /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get(
+            'jiri_jkshop_label',
+            trans('spanjaan.sitesearch::lang.settings.jiri_jkshop_itemurl_badge'),
+        );
+    }
+
+    /**
+     * Returns the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'Jiri.JKShop';
+    }
+
+    /**
      * Get all products with matching title or content.
      *
      * @return Collection
@@ -58,12 +82,12 @@ class JiriJKShopResultsProvider extends ResultsProvider
     protected function products()
     {
         return Product::with(['images'])
-                      ->where('title', 'like', "%{$this->query}%")
-                      ->orWhere('description', 'like', "%{$this->query}%")
-                      ->orWhere('short_description', 'like', "%{$this->query}%")
-                      ->having('active', '=', true)
-                      ->orderBy('updated_at', 'desc')
-                      ->get();
+            ->where('title', 'like', "%{$this->query}%")
+            ->orWhere('description', 'like', "%{$this->query}%")
+            ->orWhere('short_description', 'like', "%{$this->query}%")
+            ->having('active', '=', true)
+            ->orderBy('updated_at', 'desc')
+            ->get();
     }
 
     /**
@@ -87,32 +111,8 @@ class JiriJKShopResultsProvider extends ResultsProvider
      */
     protected function getUrl($product)
     {
-        $url = trim(Settings::get('jiri_jkshop_itemurl', '/product'), '/');
+        $url = mb_trim(Settings::get('jiri_jkshop_itemurl', '/product'), '/');
 
         return implode('/', [$url, $product->slug]);
     }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get(
-            'jiri_jkshop_label',
-            trans('spanjaan.sitesearch::lang.settings.jiri_jkshop_itemurl_badge')
-        );
-    }
-
-    /**
-     * Returns the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'Jiri.JKShop';
-    }
-
 }

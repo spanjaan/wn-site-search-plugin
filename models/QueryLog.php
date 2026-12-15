@@ -2,8 +2,8 @@
 
 namespace SpAnjaan\Sitesearch\Models;
 
-use Winter\Storm\Database\Model;
 use Cache;
+use Winter\Storm\Database\Model;
 
 /**
  * QueryLog Model
@@ -15,24 +15,17 @@ class QueryLog extends Model
     public $timestamps = false;
 
     public $table = 'spanjaan_sitesearch_query_logs';
+
     public $fillable = [
         'query',
         'domain',
         'location',
         'useragent',
     ];
+
     public $rules = [
         'query' => 'required',
     ];
-
-    public function beforeCreate()
-    {
-        $this->domain     = parse_url(request()->fullUrl(), PHP_URL_HOST);
-        $this->location   = request()->getPathInfo();
-        $this->useragent  = request()->userAgent();
-        $this->session_id = session()->getId();
-        $this->created_at = now();
-    }
 
     /**
      * Cleanup old search queries.
@@ -40,7 +33,7 @@ class QueryLog extends Model
      * This method is called with each search. Cleanup happens
      * once a day at most.
      */
-    public static function cleanup()
+    public static function cleanup(): void
     {
         if (Cache::has('sitesearch.cleanup_locked')) {
             return;
@@ -48,8 +41,17 @@ class QueryLog extends Model
 
         Cache::put('sitesearch.cleanup_locked', true, now()->addDay());
 
-        $deadline = now()->subDays((int)Settings::get('log_keep_days', 365));
+        $deadline = now()->subDays((int) Settings::get('log_keep_days', 365));
 
         self::where('created_at', '<=', $deadline)->delete();
+    }
+
+    public function beforeCreate(): void
+    {
+        $this->domain = parse_url(request()->fullUrl(), PHP_URL_HOST);
+        $this->location = request()->getPathInfo();
+        $this->useragent = request()->userAgent();
+        $this->session_id = session()->getId();
+        $this->created_at = now();
     }
 }

@@ -23,7 +23,7 @@ class ResultCollection extends Collection
     /**
      * @param string $query
      */
-    public function setQuery($query)
+    public function setQuery($query): void
     {
         $this->query = $query;
     }
@@ -34,7 +34,7 @@ class ResultCollection extends Collection
      * @param array $resultsArray
      *
      * @return ResultCollection
-     * @throws \DomainException
+     * @throws DomainException
      */
     public function addMany(array $resultsArray)
     {
@@ -61,10 +61,20 @@ class ResultCollection extends Collection
 
         foreach ($results as $result) {
             $this->isValidResult($result)
-                 ->push($result);
+                ->push($result);
         }
 
         return $this;
+    }
+
+    /**
+     * Return all results as an array.
+     *
+     * @return array
+     */
+    public function results()
+    {
+        return $this->all();
     }
 
     /**
@@ -82,15 +92,5 @@ class ResultCollection extends Collection
         }
 
         return $this;
-    }
-
-    /**
-     * Return all results as an array.
-     *
-     * @return array
-     */
-    public function results()
-    {
-        return $this->all();
     }
 }

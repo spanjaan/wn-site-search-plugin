@@ -2,27 +2,26 @@
 
 namespace SpAnjaan\Sitesearch\Classes;
 
-
 use Cms\Classes\Controller;
+use DomainException;
 use Event;
 use Illuminate\Support\Collection;
-use LogicException;
-
 // Uncomment your required Providers here
 // use SpAnjaan\Sitesearch\Classes\Providers\ArrizalaminPortfolioResultsProvider;
-use SpAnjaan\Sitesearch\Classes\Providers\CmsPagesResultsProvider;
+use LogicException;
 // use SpAnjaan\Sitesearch\Classes\Providers\FeeglewebOctoshopProductsResultsProvider;
-use SpAnjaan\Sitesearch\Classes\Providers\GenericResultsProvider;
+use SpAnjaan\Sitesearch\Classes\Providers\CmsPagesResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\GrakerPhotoAlbumsResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\IndikatorNewsResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\JiriJKShopResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\OfflineSnipcartShopResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\RadiantWebProBlogResultsProvider;
-use SpAnjaan\Sitesearch\Classes\Providers\WinterBlogResultsProvider;
-use SpAnjaan\Sitesearch\Classes\Providers\WinterPagesResultsProvider;
+use SpAnjaan\Sitesearch\Classes\Providers\GenericResultsProvider;
 use SpAnjaan\Sitesearch\Classes\Providers\ResponsivShowcaseResultsProvider;
 use SpAnjaan\Sitesearch\Classes\Providers\ResultsProvider;
+use SpAnjaan\Sitesearch\Classes\Providers\WinterBlogResultsProvider;
 // use SpAnjaan\Sitesearch\Classes\Providers\VojtaSvobodaBrandsResultsProvider;
+use SpAnjaan\Sitesearch\Classes\Providers\WinterPagesResultsProvider;
 use SpAnjaan\Sitesearch\Models\QueryLog;
 use SpAnjaan\Sitesearch\Models\Settings;
 
@@ -32,10 +31,12 @@ class SearchService
      * @var string
      */
     public $query;
+
     /**
      * @var Controller
      */
     public $controller;
+
     /**
      * @var bool
      */
@@ -43,7 +44,7 @@ class SearchService
 
     public function __construct($query, $controller = null)
     {
-        $this->query      = $query;
+        $this->query = $query;
         $this->controller = $controller ?: new Controller();
         $this->logQueries = Settings::get('log_queries', false);
     }
@@ -52,7 +53,7 @@ class SearchService
      * Fetch all available results for the provided query
      *
      * @return ResultCollection
-     * @throws \DomainException
+     * @throws DomainException
      */
     public function results()
     {
@@ -61,7 +62,7 @@ class SearchService
         $resultsCollection = new ResultCollection();
         $resultsCollection->setQuery($this->query);
 
-        if (trim($this->query) === '') {
+        if (mb_trim($this->query) === '') {
             return $resultsCollection;
         }
 
@@ -125,13 +126,13 @@ class SearchService
      * are registered by other plugins.
      *
      * @return ResultsProvider[]
-     * @throws \LogicException
+     * @throws LogicException
      */
     protected function additionalResultsProviders()
     {
         $returns = collect(Event::fire('spanjaan.sitesearch.extend'))->filter()->flatten();
 
-        $returns->each(function ($return) {
+        $returns->each(function ($return): void {
             if ( ! $return instanceof ResultsProvider) {
                 throw new LogicException('The spanjaan.sitesearch.extend listener needs to return a ResultsProvider instance.');
             }
@@ -145,7 +146,7 @@ class SearchService
      *
      * @return void
      */
-    protected function logQuery($query)
+    protected function logQuery($query): void
     {
         if ( ! $this->logQueries || ! $query) {
             return;
@@ -153,7 +154,7 @@ class SearchService
 
         QueryLog::cleanup();
         QueryLog::create([
-            'query' => $query
+            'query' => $query,
         ]);
     }
 }

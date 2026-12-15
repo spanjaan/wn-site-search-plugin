@@ -1,8 +1,9 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
-use Responsiv\Showcase\Models\Item;
 use Illuminate\Database\Eloquent\Collection;
+use Responsiv\Showcase\Models\Item;
 use SpAnjaan\Sitesearch\Classes\Result;
 use SpAnjaan\Sitesearch\Models\Settings;
 
@@ -29,16 +30,36 @@ class ResponsivShowcaseResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($item->title, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $item->title;
-            $result->text  = $item->description;
-            $result->url   = $this->getUrl($item);
+            $result->text = $item->description;
+            $result->url = $this->getUrl($item);
             $result->model = $item;
 
             $this->addResult($result);
         }
 
         return $this;
+    }
+
+    /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get('responsiv_showcase_label', 'Showcase');
+    }
+
+    /**
+     * Return the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'Responsiv.Showcase';
     }
 
     /**
@@ -49,9 +70,9 @@ class ResponsivShowcaseResultsProvider extends ResultsProvider
     protected function items()
     {
         return Item::where('title', 'like', "%{$this->query}%")
-                   ->orWhere('description', 'like', "%{$this->query}%")
-                   ->orWhere('content', 'like', "%{$this->query}%")
-                   ->get();
+            ->orWhere('description', 'like', "%{$this->query}%")
+            ->orWhere('content', 'like', "%{$this->query}%")
+            ->get();
     }
 
     /**
@@ -75,29 +96,9 @@ class ResponsivShowcaseResultsProvider extends ResultsProvider
      */
     protected function getUrl($post)
     {
-        $url        = trim(Settings::get('responsiv_showcase_url', '/showcase/project'), '/');
+        $url = mb_trim(Settings::get('responsiv_showcase_url', '/showcase/project'), '/');
         $langPrefix = $this->translator ? $this->translator->getLocale() : '';
 
         return implode('/', [$langPrefix, $url, $post->slug]);
-    }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get('responsiv_showcase_label', 'Showcase');
-    }
-
-    /**
-     * Return the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'Responsiv.Showcase';
     }
 }

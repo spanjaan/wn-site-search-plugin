@@ -1,4 +1,6 @@
-<?php return [
+<?php
+
+return [
     'plugin' => [
         'name' => 'SiteSearch',
         'description' => '在前端添加全局搜素',

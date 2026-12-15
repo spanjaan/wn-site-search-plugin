@@ -1,8 +1,9 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
-use Indikator\News\Models\Posts;
 use Illuminate\Database\Eloquent\Collection;
+use Indikator\News\Models\Posts;
 use SpAnjaan\Sitesearch\Classes\Result;
 use SpAnjaan\Sitesearch\Models\Settings;
 
@@ -29,17 +30,37 @@ class IndikatorNewsResultsProvider extends ResultsProvider
             // Make this result more relevant, if the query is found in the title
             $relevance = mb_stripos($post->title, $this->query) === false ? 1 : 2;
 
-            $result        = new Result($this->query, $relevance);
+            $result = new Result($this->query, $relevance);
             $result->title = $post->title;
-            $result->text  = $post->introductory;
-            $result->url   = $this->getUrl($post);
-            $result->meta  = $post->published_at;
+            $result->text = $post->introductory;
+            $result->url = $this->getUrl($post);
+            $result->meta = $post->published_at;
             $result->model = $post;
 
             $this->addResult($result);
         }
 
         return $this;
+    }
+
+    /**
+     * Display name for this provider.
+     *
+     * @return mixed
+     */
+    public function displayName()
+    {
+        return Settings::get('indikator_news_label', 'News');
+    }
+
+    /**
+     * Returns the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'Indikator.News';
     }
 
     /**
@@ -50,13 +71,13 @@ class IndikatorNewsResultsProvider extends ResultsProvider
     protected function posts()
     {
         return Posts::isPublished()
-                    ->where(function ($query) {
-                        $query->where('title', 'like', "%{$this->query}%")
-                            ->orWhere('introductory', 'like', "%{$this->query}%")
-                            ->orWhere('content', 'like', "%{$this->query}%");
-                    })
-                   ->orderBy('published_at', 'desc')
-                   ->get();
+            ->where(function ($query): void {
+                $query->where('title', 'like', "%{$this->query}%")
+                    ->orWhere('introductory', 'like', "%{$this->query}%")
+                    ->orWhere('content', 'like', "%{$this->query}%");
+            })
+            ->orderBy('published_at', 'desc')
+            ->get();
     }
 
     /**
@@ -80,29 +101,9 @@ class IndikatorNewsResultsProvider extends ResultsProvider
      */
     protected function getUrl($post)
     {
-        $url = trim(Settings::get('indikator_news_posturl', '/news/post'), '/');
+        $url = mb_trim(Settings::get('indikator_news_posturl', '/news/post'), '/');
         $langPrefix = $this->translator ? $this->translator->getLocale() : '';
 
         return implode('/', [$langPrefix, $url, $post->slug]);
-    }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return mixed
-     */
-    public function displayName()
-    {
-        return Settings::get('indikator_news_label', 'News');
-    }
-
-    /**
-     * Returns the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'Indikator.News';
     }
 }

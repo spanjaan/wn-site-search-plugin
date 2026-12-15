@@ -12,11 +12,10 @@ class QueryLogExport extends \Backend\Models\ExportModel
     public function exportData($columns, $sessionKey = null)
     {
         $subscribers = QueryLog::all();
-        $subscribers->each(function ($subscriber) use ($columns) {
+        $subscribers->each(function ($subscriber) use ($columns): void {
             $subscriber->addVisible($columns);
         });
 
         return $subscribers->toArray();
     }
 }
-

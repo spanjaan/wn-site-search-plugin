@@ -1,7 +1,12 @@
-<?php namespace SpAnjaan\Sitesearch\Controllers;
+<?php
 
-use BackendMenu;
+namespace SpAnjaan\Sitesearch\Controllers;
+
+use Backend\Behaviors\FormController;
+use Backend\Behaviors\ImportExportController;
+use Backend\Behaviors\ListController;
 use Backend\Classes\Controller;
+use BackendMenu;
 use System\Classes\SettingsManager;
 
 /**
@@ -13,13 +18,15 @@ class QueryLogs extends Controller
      * @var array Behaviors that are implemented by this controller.
      */
     public $implement = [
-        \Backend\Behaviors\FormController::class,
-        \Backend\Behaviors\ListController::class,
-        \Backend\Behaviors\ImportExportController::class,
+        FormController::class,
+        ListController::class,
+        ImportExportController::class,
     ];
 
     public $formConfig = 'config_form.yaml';
+
     public $listConfig = 'config_list.yaml';
+
     public $importExportConfig = 'config_import_export.yaml';
 
     public $requiredPermissions = ['spanjaan.sitesearch.view_log'];
@@ -31,5 +38,4 @@ class QueryLogs extends Controller
         BackendMenu::setContext('Winter.System', 'system', 'settings');
         SettingsManager::setContext('SpAnjaan.Sitesearch', 'querylogs');
     }
-
 }

@@ -1,11 +1,12 @@
-<?php namespace SpAnjaan\Sitesearch\Components;
+<?php
+
+namespace SpAnjaan\Sitesearch\Components;
 
 use DomainException;
-use Event;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Request;
 use SpAnjaan\Sitesearch\Classes\ResultCollection;
 use SpAnjaan\Sitesearch\Classes\SearchService;
-use Request;
 use Url;
 
 /**
@@ -20,40 +21,47 @@ class SearchResults extends BaseComponent
      * @var string
      */
     public $noResultsMessage;
+
     /**
      * What link text to display below each result.
      *
      * @var string
      */
     public $visitPageMessage;
+
     /**
      * Whether or not to display a provider badge for reach result.
      *
      * @var int
      */
     public $showProviderBadge;
+
     /**
      * The user's search query.
      *
      * @var string
      */
     public $query;
-    /**
-     * @var int
-     */
-    protected $resultsPerPage = 10;
+
     /**
      * The collection of all results.
      *
      * @var ResultCollection
      */
     public $resultCollection;
+
+    /**
+     * @var int
+     */
+    protected $resultsPerPage = 10;
+
     /**
      * The current page number.
      *
      * @var int
      */
     protected $pageNumber;
+
     /**
      * The developer's forced search query.
      * This query is used instead of $query if set.
@@ -70,7 +78,7 @@ class SearchResults extends BaseComponent
     public function componentDetails()
     {
         return [
-            'name'        => 'spanjaan.sitesearch::lang.searchResults.title',
+            'name' => 'spanjaan.sitesearch::lang.searchResults.title',
             'description' => 'spanjaan.sitesearch::lang.searchResults.description',
         ];
     }
@@ -83,31 +91,31 @@ class SearchResults extends BaseComponent
     public function defineProperties()
     {
         return [
-            'resultsPerPage'    => [
-                'title'             => 'spanjaan.sitesearch::lang.searchResults.properties.results_per_page.title',
-                'type'              => 'string',
+            'resultsPerPage' => [
+                'title' => 'spanjaan.sitesearch::lang.searchResults.properties.results_per_page.title',
+                'type' => 'string',
                 'validationPattern' => '^[0-9]+$',
                 'validationMessage' => 'Please enter only numbers',
-                'default'           => '10',
+                'default' => '10',
             ],
             'showProviderBadge' => [
-                'title'       => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.title',
+                'title' => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.title',
                 'description' => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.description',
-                'type'        => 'checkbox',
-                'default'     => 1,
+                'type' => 'checkbox',
+                'default' => 1,
             ],
-            'noResultsMessage'  => [
-                'title'             => 'spanjaan.sitesearch::lang.searchResults.properties.no_results.title',
-                'description'       => 'spanjaan.sitesearch::lang.searchResults.properties.no_results.description',
-                'type'              => 'string',
-                'default'           => 'Your search returned no results.',
+            'noResultsMessage' => [
+                'title' => 'spanjaan.sitesearch::lang.searchResults.properties.no_results.title',
+                'description' => 'spanjaan.sitesearch::lang.searchResults.properties.no_results.description',
+                'type' => 'string',
+                'default' => 'Your search returned no results.',
                 'showExternalParam' => false,
             ],
-            'visitPageMessage'  => [
-                'title'             => 'spanjaan.sitesearch::lang.searchResults.properties.visit_page.title',
-                'description'       => 'spanjaan.sitesearch::lang.searchResults.properties.visit_page.description',
-                'type'              => 'string',
-                'default'           => 'Visit page',
+            'visitPageMessage' => [
+                'title' => 'spanjaan.sitesearch::lang.searchResults.properties.visit_page.title',
+                'description' => 'spanjaan.sitesearch::lang.searchResults.properties.visit_page.description',
+                'type' => 'string',
+                'default' => 'Visit page',
                 'showExternalParam' => false,
             ],
         ];
@@ -118,13 +126,12 @@ class SearchResults extends BaseComponent
      *
      * @return void
      */
-    public function onRun()
+    public function onRun(): void
     {
         $this->prepareVars();
 
         $this->resultCollection = $this->search();
     }
-
 
     /**
      * Force a query to be used.
@@ -135,9 +142,38 @@ class SearchResults extends BaseComponent
      *
      * @param $query
      */
-    public function forceQuery($query)
+    public function forceQuery($query): void
     {
         $this->forcedQuery = $query;
+    }
+
+    /**
+     * Return the paginated results.
+     *
+     * @return Paginator
+     */
+    public function results()
+    {
+        $paginator = new LengthAwarePaginator(
+            $this->getPaginatorSlice($this->resultCollection),
+            $this->resultCollection->count(),
+            $this->resultsPerPage,
+            $this->pageNumber,
+        );
+
+        $pageUrl = Url::to(Request::url());
+
+        return $paginator->setPath($pageUrl)->appends('q', $this->query);
+    }
+
+    /**
+     * Return number of last page.
+     *
+     * @return int
+     */
+    public function lastPage()
+    {
+        return (int) ceil($this->resultCollection->count() / $this->resultsPerPage);
     }
 
     /**
@@ -145,11 +181,11 @@ class SearchResults extends BaseComponent
      *
      * @return void
      */
-    protected function prepareVars()
+    protected function prepareVars(): void
     {
         $query = $this->forcedQuery ? $this->forcedQuery : Request::get('q', '');
 
-        $this->setVar('pageNumber', (int)Request::get('page', 1));
+        $this->setVar('pageNumber', (int) Request::get('page', 1));
         $this->setVar('query', $query);
         $this->setVar('noResultsMessage');
         $this->setVar('visitPageMessage');
@@ -168,35 +204,6 @@ class SearchResults extends BaseComponent
         $search = new SearchService($this->query, $this->controller);
 
         return $search->results();
-    }
-
-    /**
-     * Return the paginated results.
-     *
-     * @return Paginator
-     */
-    public function results()
-    {
-        $paginator = new LengthAwarePaginator(
-            $this->getPaginatorSlice($this->resultCollection),
-            $this->resultCollection->count(),
-            $this->resultsPerPage,
-            $this->pageNumber
-        );
-
-        $pageUrl = Url::to(Request::url());
-
-        return $paginator->setPath($pageUrl)->appends('q', $this->query);
-    }
-
-    /**
-     * Return number of last page.
-     *
-     * @return int
-     */
-    public function lastPage()
-    {
-        return (int)ceil($this->resultCollection->count() / $this->resultsPerPage);
     }
 
     /**

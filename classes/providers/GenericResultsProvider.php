@@ -1,4 +1,5 @@
 <?php
+
 namespace SpAnjaan\Sitesearch\Classes\Providers;
 
 use DomainException;
@@ -24,13 +25,33 @@ class GenericResultsProvider extends ResultsProvider
         $returns = array_filter(Event::fire('spanjaan.sitesearch.query', $this->query));
 
         foreach ($returns as $return) {
-            $results  = array_key_exists('results', $return) ? $return['results'] : [];
+            $results = array_key_exists('results', $return) ? $return['results'] : [];
             $provider = array_key_exists('provider', $return) ? $return['provider'] : '';
 
             $this->addResultsForProvider($results, $provider);
         }
 
         return $this;
+    }
+
+    /**
+     * Display name for this provider.
+     *
+     * @return string
+     */
+    public function displayName()
+    {
+        return 'Generic';
+    }
+
+    /**
+     * Returns the plugin's identifier string.
+     *
+     * @return string
+     */
+    public function identifier()
+    {
+        return 'Generic';
     }
 
     /**
@@ -41,14 +62,14 @@ class GenericResultsProvider extends ResultsProvider
      *
      * @throws DomainException
      */
-    protected function addResultsForProvider($returns, $provider)
+    protected function addResultsForProvider($returns, $provider): void
     {
         foreach ($returns as $return) {
             if ( ! $this->validate($return)) {
                 continue;
             };
 
-            $relevance = isset($return['relevance']) ? $return['relevance'] : 1;
+            $relevance = $return['relevance'] ?? 1;
 
             $result = new Result($this->query, $relevance, $provider);
             foreach ($return as $key => $value) {
@@ -75,30 +96,7 @@ class GenericResultsProvider extends ResultsProvider
         if ( ! is_array($return)) {
             return false;
         }
-        if ( ! array_key_exists('title', $return)) {
-            return false;
-        }
 
-        return true;
-    }
-
-    /**
-     * Display name for this provider.
-     *
-     * @return string
-     */
-    public function displayName()
-    {
-        return 'Generic';
-    }
-
-    /**
-     * Returns the plugin's identifier string.
-     *
-     * @return string
-     */
-    public function identifier()
-    {
-        return 'Generic';
+        return ! ( ! array_key_exists('title', $return));
     }
 }

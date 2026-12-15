@@ -1,4 +1,6 @@
-<?php namespace SpAnjaan\Sitesearch\Components;
+<?php
+
+namespace SpAnjaan\Sitesearch\Components;
 
 use Cms\Classes\ComponentBase;
 
@@ -14,7 +16,7 @@ class SiteSearchInclude extends ComponentBase
     public function componentDetails()
     {
         return [
-            'name'        => 'spanjaan.sitesearch::lang.siteSearchInclude.title',
+            'name' => 'spanjaan.sitesearch::lang.siteSearchInclude.title',
             'description' => 'spanjaan.sitesearch::lang.siteSearchInclude.description',
         ];
     }

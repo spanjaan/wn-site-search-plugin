@@ -1,16 +1,18 @@
-<?php namespace SpAnjaan\Sitesearch\Tests\Models;
+<?php
 
-use SpAnjaan\Sitesearch\Classes\Result;
+namespace SpAnjaan\Sitesearch\Tests\Models;
+
 use PluginTestCase;
+use SpAnjaan\Sitesearch\Classes\Result;
 
 class ResultTest extends PluginTestCase
 {
-    public function test_excerpt_edge_case()
+    public function test_excerpt_edge_case(): void
     {
-        $result        = new Result('this is a long search query', 1);
+        $result = new Result('this is a long search query', 1);
         $result->title = 'Title';
-        $result->text  = str_repeat('this is a long search query ', 20);
-        $result->url   = 'http://url';
+        $result->text = str_repeat('this is a long search query ', 20);
+        $result->url = 'http://url';
 
         // Since not all the marked tags fit into the excerpt, the last
         // occurence should not be wrapped in <mark> tags to prevent broken html

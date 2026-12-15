@@ -1,10 +1,11 @@
-<?php namespace SpAnjaan\Sitesearch\Components;
+<?php
+
+namespace SpAnjaan\Sitesearch\Components;
 
 use Cms\Classes\Page;
 use DomainException;
 use SpAnjaan\Sitesearch\Classes\ResultCollection;
 use SpAnjaan\Sitesearch\Classes\SearchService;
-use Request;
 
 class SearchInput extends BaseComponent
 {
@@ -28,12 +29,14 @@ class SearchInput extends BaseComponent
      * @var int
      */
     public $autoCompleteResultCount = 5;
+
     /**
      * Whether or not to display a provider badge for reach result.
      *
      * @var int
      */
     public $showProviderBadge;
+
     /**
      * The "Show all results" link will point to this page.
      *
@@ -49,7 +52,7 @@ class SearchInput extends BaseComponent
     public function componentDetails()
     {
         return [
-            'name'        => 'spanjaan.sitesearch::lang.searchInput.title',
+            'name' => 'spanjaan.sitesearch::lang.searchInput.title',
             'description' => 'spanjaan.sitesearch::lang.searchInput.description',
         ];
     }
@@ -63,27 +66,27 @@ class SearchInput extends BaseComponent
     {
         return [
             'useAutoComplete' => [
-                'title'       => 'spanjaan.sitesearch::lang.searchInput.properties.use_auto_complete.title',
-                'type'        => 'checkbox',
-                'default'     => 1,
+                'title' => 'spanjaan.sitesearch::lang.searchInput.properties.use_auto_complete.title',
+                'type' => 'checkbox',
+                'default' => 1,
             ],
             'autoCompleteResultCount' => [
-                'title'             => 'spanjaan.sitesearch::lang.searchInput.properties.auto_complete_result_count.title',
-                'type'              => 'string',
+                'title' => 'spanjaan.sitesearch::lang.searchInput.properties.auto_complete_result_count.title',
+                'type' => 'string',
                 'validationPattern' => '^[0-9]+$',
                 'validationMessage' => 'Please enter only numbers',
-                'default'           => '5',
+                'default' => '5',
             ],
             'showProviderBadge' => [
-                'title'       => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.title',
+                'title' => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.title',
                 'description' => 'spanjaan.sitesearch::lang.searchResults.properties.provider_badge.description',
-                'type'        => 'checkbox',
-                'default'     => 1,
+                'type' => 'checkbox',
+                'default' => 1,
             ],
-            'searchPage'              => [
-                'title'       => 'spanjaan.sitesearch::lang.searchInput.properties.search_page.title',
+            'searchPage' => [
+                'title' => 'spanjaan.sitesearch::lang.searchInput.properties.search_page.title',
                 'description' => 'spanjaan.sitesearch::lang.searchInput.properties.search_page.description',
-                'type'        => 'dropdown',
+                'type' => 'dropdown',
             ],
         ];
     }
@@ -107,7 +110,7 @@ class SearchInput extends BaseComponent
      *
      * @return void
      */
-    public function onRun()
+    public function onRun(): void
     {
         $this->addJs('/plugins/spanjaan/sitesearch/assets/js/result.js');
         $this->setVar('useAutoComplete');
@@ -120,7 +123,7 @@ class SearchInput extends BaseComponent
      * the users enters a query.
      *
      * @return array
-     * @throws \DomainException
+     * @throws DomainException
      */
     public function onType()
     {

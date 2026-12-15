@@ -2,13 +2,12 @@
 
 namespace SpAnjaan\Sitesearch\Classes;
 
-use Config;
 use Html;
-use Winter\Storm\Database\Model;
+use InvalidArgumentException;
 use SpAnjaan\Sitesearch\Models\Settings;
 use Str;
 use System\Models\File;
-use URL;
+use Winter\Storm\Database\Model;
 
 /**
  * Object to store a result's data.
@@ -21,26 +20,32 @@ class Result
      * @var string
      */
     public $excerpt;
+
     /**
      * @var float
      */
     public $relevance;
+
     /**
      * @var string
      */
     public $provider;
+
     /**
      * @var string
      */
     public $identifier;
+
     /**
      * @var string
      */
     public $query;
+
     /**
      * @var mixed
      */
     public $meta;
+
     /**
      * @var Model
      */
@@ -49,9 +54,9 @@ class Result
     /**
      * Result constructor.
      *
-     * @param              $query
-     * @param int          $relevance
-     * @param string       $provider
+     * @param $query
+     * @param int $relevance
+     * @param string $provider
      */
     public function __construct($query, $relevance = 1, $provider = '')
     {
@@ -72,13 +77,13 @@ class Result
      * @param $property
      * @param $value
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
-    public function __set($property, $value)
+    public function __set($property, $value): void
     {
         $method = 'set' . ucfirst($property);
         if ( ! method_exists($this, $method)) {
-            throw new \InvalidArgumentException(sprintf('"%s" is not a valid property to set.', $property));
+            throw new InvalidArgumentException(sprintf('"%s" is not a valid property to set.', $property));
         }
 
         call_user_func([$this, $method], $value);
@@ -115,7 +120,7 @@ class Result
      */
     public function setRelevance($relevance)
     {
-        $this->relevance = (float)$relevance;
+        $this->relevance = (float) $relevance;
 
         return $this;
     }
@@ -155,7 +160,7 @@ class Result
      */
     public function setText($text)
     {
-        $this->text    = $this->prepare($text);
+        $this->text = $this->prepare($text);
         $this->excerpt = $this->createExcerpt($this->text);
 
         return $this;
@@ -169,6 +174,7 @@ class Result
     public function setUrl($url)
     {
         $this->url = url($url);
+
         return $this;
     }
 
@@ -177,7 +183,7 @@ class Result
      *
      * @return Result
      */
-    public function setThumb(File $thumb = null)
+    public function setThumb(?File $thumb = null)
     {
         $this->thumb = $thumb;
 
@@ -211,7 +217,7 @@ class Result
             return $text;
         }
 
-        return (string)preg_replace('/(' . preg_quote($this->query, '/') . ')/iu', '<mark>$0</mark>', $text);
+        return (string) preg_replace('/(' . preg_quote($this->query, '/') . ')/iu', '<mark>$0</mark>', $text);
     }
 
     /**
@@ -243,21 +249,20 @@ class Result
     {
         $length = Settings::get('excerpt_length', 250);
 
-        $loweredText  = mb_strtolower($text);
+        $loweredText = mb_strtolower($text);
         $loweredQuery = mb_strtolower($this->query);
 
         $position = mb_strpos($loweredText, $loweredQuery);
-        $start    = (int)$position - ($length / 2);
+        $start = (int) $position - ($length / 2);
 
         if ($start < 0) {
             $excerpt = Str::limit($text, $length);
         } else {
             // The relevant part is in the middle of the string,
             // so surround it with "..."
-            $excerpt = '...' . trim(mb_substr($text, $start, $length)) . '...';
+            $excerpt = '...' . mb_trim(mb_substr($text, $start, $length)) . '...';
         }
 
         return $this->markQuery($excerpt);
     }
-
 }

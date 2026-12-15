@@ -4,13 +4,14 @@ namespace SpAnjaan\Sitesearch\Models;
 
 use Cache;
 use Winter\Storm\Database\Model;
+use Winter\Storm\Database\Traits\Validation;
 
 /**
  * QueryLog Model
  */
 class QueryLog extends Model
 {
-    use \Winter\Storm\Database\Traits\Validation;
+    use Validation;
 
     public $timestamps = false;
 

@@ -2,12 +2,13 @@
 
 namespace SpAnjaan\Sitesearch\Models;
 
+use Backend\Models\ExportModel;
 use Winter\Storm\Database\Model;
 
 /**
  * QueryLogExport Model
  */
-class QueryLogExport extends \Backend\Models\ExportModel
+class QueryLogExport extends ExportModel
 {
     public function exportData($columns, $sessionKey = null)
     {
